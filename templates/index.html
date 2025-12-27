@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Max Attendance Punch</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+  <div class="container">
+    <h2>Max Attendance Punch</h2>
+
+    <input type="text" id="empId" placeholder="Employee ID">
+    <input type="text" id="empName" placeholder="Employee Name">
+
+    <input type="text" id="vendorCode" placeholder="Vendor Code">
+    <input type="text" id="vendorName" placeholder="Vendor Name">
+
+    <div>
+      <button onclick="punch('Punch-In')">Punch In</button>
+      <button onclick="punch('Punch-Out')">Punch Out</button>
+    </div>
+
+    <p id="status"></p>
+  </div>
+
+  <script>
+    function punch(type) {
+      const empId = document.getElementById("empId").value.trim();
+      const empName = document.getElementById("empName").value.trim();
+      const vendorCode = document.getElementById("vendorCode").value.trim();
+      const vendorName = document.getElementById("vendorName").value.trim();
+      const status = document.getElementById("status");
+
+      if (!empId || !empName || !vendorCode || !vendorName) {
+        alert("Please fill all fields");
+        return;
+      }
+
+      status.innerText = "Fetching location...";
+
+      if (!navigator.geolocation) {
+        status.innerText = "Geolocation not supported";
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        function (pos) {
+          fetch("/attendance", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              empId: empId,
+              empName: empName,
+              vendorCode: vendorCode,
+              vendorName: vendorName,
+              punchType: type,
+              latitude: pos.coords.latitude,
+              longitude: pos.coords.longitude,
+              accuracy: pos.coords.accuracy
+            })
+          }).then(() => {
+            status.innerText = "Attendance recorded successfully";
+          });
+        },
+        function () {
+          status.innerText = "Location permission denied";
+        }
+      );
+    }
+  </script>
+</body>
+</html>
