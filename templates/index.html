@@ -9,10 +9,11 @@
   <div class="container">
     <h2>Max Attendance Punch</h2>
 
-    <input type="text" id="empId" placeholder="Employee ID">
+    <!-- Numeric only fields -->
+    <input type="number" id="empId" placeholder="Employee ID" inputmode="numeric">
     <input type="text" id="empName" placeholder="Employee Name">
 
-    <input type="text" id="vendorCode" placeholder="Vendor Code">
+    <input type="number" id="vendorCode" placeholder="Vendor Code" inputmode="numeric">
     <input type="text" id="vendorName" placeholder="Vendor Name">
 
     <div>
@@ -31,8 +32,15 @@
       const vendorName = document.getElementById("vendorName").value.trim();
       const status = document.getElementById("status");
 
+      // Empty field validation
       if (!empId || !empName || !vendorCode || !vendorName) {
         alert("Please fill all fields");
+        return;
+      }
+
+      // Strict numeric validation
+      if (!/^\d+$/.test(empId) || !/^\d+$/.test(vendorCode)) {
+        alert("Employee ID and Vendor Code must contain only numbers");
         return;
       }
 
@@ -58,8 +66,13 @@
               longitude: pos.coords.longitude,
               accuracy: pos.coords.accuracy
             })
-          }).then(() => {
-            status.innerText = "Attendance recorded successfully";
+          })
+          .then(res => res.json())
+          .then(data => {
+            status.innerText = data.message || data.error;
+          })
+          .catch(() => {
+            status.innerText = "Server error. Please try again.";
           });
         },
         function () {
